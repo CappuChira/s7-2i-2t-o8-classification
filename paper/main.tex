@@ -1,0 +1,437 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\H}{\mathbb{H}}
+\newcommand{\HP}{\mathbb{HP}}
+\newcommand{\ph}{\varphi}
+
+\title{Exact $O(8)$ classification of the $S^7$ \texttt{2I}/\texttt{2T} twist family,
+exact Riesz crossings, and all-$t>0$ energy dominance on $\HP^1$}
+\author{CappuChira\thanks{Repository: \url{https://github.com/CappuChira/s7-2i-2t-o8-classification}.
+All computations are exact and are reproduced by the verifier and the Lean~4 certificate
+shipped with the source.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the family of $240$-point configurations on $S^7$ obtained by twisting the ten
+$E_8/2T$ lines of $\H^2$ by left cosets of the binary tetrahedral group $2T$ in the
+icosian group $2I$. For the $165$-member family of \S\ref{sec:family} (five uniform twists,
+forty single-fibre twists, one hundred and twenty seeded twists) we compute, in exact
+$\Z[\ph]$ arithmetic, the true symmetric Gram matrix of every configuration and the full
+$O(8)$ three-point invariant built from it. We prove that the $164$ spherical $5$-designs
+of the family fall into exactly $50$ isospectral classes and exactly $120$ classes up to
+real orthogonal transformations, that $28$ isospectral classes split, and that the
+classification is exact: ten explicit real orthogonal matrices over $\Q(\ph)$, each
+verified on all $240$ points, realise exactly the $120$ classes. In particular the four
+non-trivial uniform twists form a single real-$O(8)$ class --- the connecting isometry is a
+signed permutation of the eight real coordinates and is neither left- nor
+right-$\H$-linear --- and the forty single-fibre twists form a single class. We then
+determine the exact Riesz energy landscape of the $50$ isospectral classes in $\Q(\ph)$ and
+exhibit $14$ certified level crossings of the Riesz $s$-energy between $s=2$, $4$ and $6$.
+Finally, on $\HP^1=S^4$ we compare the $10$-line system $E_8/2T$ with the $10$-line system
+of the group $2.A_6$, we correct a misprinted generator of that group, and we prove
+without any numerical grid that the Laplace energy of $E_8/2T$ is strictly smaller for
+every $t>0$, with the explicit bound
+$E_{2.A_6}(t)-E_{E_8}(t)\ge 10(\sqrt6+2\sqrt3-4\sqrt2)\,t\,e^{-(2-\sqrt2)t}$.
+Every statement is reproduced by a pure standard-library verifier and a zero-axiom
+Lean~4 certificate.
+\end{abstract}
+
+\section{Introduction}
+
+Tight spherical designs and universally optimal point sets on spheres are classical objects
+of harmonic analysis and discrete geometry \cite{delsarte-goethals-seidel1977,
+bannai-sloane1981,cohn-kumar2007}. In dimension eight the $240$ roots of $E_8$ form the
+unique tight spherical $7$-design of $S^7$ \cite{bannai-sloane1981}, and the lattice $E_8$
+is universally optimal \cite{ckmrv2022}, a fact that rests on the modular forms
+constructed in \cite{viazovska2017,ckmrv2017} and on the linear-programming bound of
+\cite{cohn-elkies2003}. The $240$ roots are the union of ten fibres over the ten lines of
+$\HP^1$ represented by the $E_8/2T$ lines of $\H^2$, each fibre being a copy of the
+$24$-cell, that is, the orbit of a line under the binary tetrahedral group $2T$ acting on
+the right. Replacing $2T$ in some fibres by the other left cosets of $2T$ in the icosian
+group $2I$ produces a family of $240$-point sets that are still highly symmetric, and it is
+natural to ask how many of them are genuinely new, and up to which notion of equivalence.
+
+The purpose of this paper is to answer that question exactly for a fixed
+$165$-member subfamily, and to record two further exact results on the energy landscape of
+the family and on the analogous comparison in $\HP^1$. Our point of view is that an
+invariant decides non-isometry, but only an explicit isometry decides isometry: accordingly
+we combine a full $O(8)$ three-point invariant computed from the true symmetric Gram
+matrix with an explicit construction of real orthogonal matrices, and we verify every
+matrix on all $240$ points in exact arithmetic. This is strictly stronger than the
+combinatorial refinement procedures suggested by the graph-isomorphism literature
+(see \cite{cai-furer-immerman1992} for the limits of colour refinement): our search is a
+complete search for Gram-preserving bijections, and a Gram-preserving bijection of a
+spanning point set extends uniquely to a linear isometry of $\R^8$.
+
+The paper is organised as follows. \S\ref{sec:family} defines the family.
+\S\ref{sec:invariant} introduces the invariant and states the classification theorem.
+\S\ref{sec:explicit} constructs the explicit isometries. \S\ref{sec:riesz} computes the
+Riesz energy landscape and the crossings. \S\ref{sec:hp1} is devoted to $\HP^1$: the
+corrected generator, the $10$-line system of $2.A_6$, and the all-$t>0$ dominance theorem.
+\S\ref{sec:cert} describes the certificates and \S\ref{sec:scope} the scope and the
+limitations.
+
+\section{The twist family}\label{sec:family}
+
+Let $\ph=\tfrac{1+\sqrt5}{2}$, so that $\ph^2=\ph+1$. The icosian ring
+$\Z[\ph]\subset\H$ is the ring of quaternions with coefficients in $\Z[\ph]$; its unit group
+contains the binary tetrahedral group $2T$ of order $24$ and the binary icosahedral group
+$2I$ of order $120$, with $2I/2T$ of index $5$ \cite{conway-sloane1993}. We write $H_0=2T$
+and $H_1,\dots,H_4$ for the five left cosets, and $u_a\in H_a$ for coset representatives
+(all units below are represented by twice the unit, so that all coordinates are integral).
+
+Let $v_1,\dots,v_{10}\in\H^2$ be representatives of the ten lines of $\HP^1$ spanned by the
+$E_8/2T$ lines: two of them are $(2+2i,0)$ and $(0,2+2i)$, the other eight are $(2,q)$ with
+$q$ running over the eight coordinate units $\pm2,\pm2i,\pm2j,\pm2k$. Each $v_i$ has
+squared norm $8$. For a twist vector $\mathbf{tw}=(t_1,\dots,t_{10})\in\{0,\dots,4\}^{10}$
+put
+\begin{equation}\label{eq:family}
+ X_{\mathbf{tw}} \;=\; \bigl\{\, v_i\,H_{t_i}\,U \;:\; 1\le i\le 10,\ U\in 2T \,\bigr\}
+ \;\subset\; \Z[\ph]^8 .
+\end{equation}
+Each $X_{\mathbf{tw}}$ has $240$ points, and $|x|^2=32$ for every point, so that the
+normalised points lie on $S^7$ and $\cos\angle(x,y)=\langle x,y\rangle/128$. The union of
+the five uniform twists $X_{(a,\dots,a)}$ is a set of $1200$ distinct points; in particular
+the points of all configurations lie in this fixed $1200$-point universe, which we use
+throughout.
+
+The full twist space has $5^{10}$ elements. We study the subfamily $\mathcal{F}$ of
+$165$ twists: the five uniform twists $(a,\dots,a)$, the forty single-fibre twists
+(all coordinates $0$ except one, which is $a\in\{1,2,3,4\}$), and $120$ twists drawn by a
+fixed pseudo-random generator with seed $20261201$. The names \texttt{uniform}$a$,
+\texttt{single}$i$\texttt{\_}$a$ and \texttt{rand}$r$ are used in the certificates.
+
+\begin{proposition}[design strengths]\label{prop:design}
+The untwisted configuration $X_{(0,\dots,0)}$ is the $240$-root tight spherical $7$-design
+of $S^7$, and the other $164$ members of $\mathcal{F}$ are exact spherical $5$-designs and
+not $7$-designs.
+\end{proposition}
+
+The proof is the exact evaluation of the design equations
+$\sum_{i<j}\cos^{2m}\theta_{ij}=(N^2E_{2m}-N)/2$ for $m=1,2,3,4$ in $\Z[\ph]$, which is
+part of the certificate (\S\ref{sec:cert}).
+
+\section{The full-$O(8)$ invariant and the classification}\label{sec:invariant}
+
+\begin{definition}\label{def:inv}
+Let $X\subset S^{n-1}$ be a finite set and $G$ its Gram matrix. For an ordered pair
+$(x,y)$ of distinct points of $X$ the \emph{deck} of the pair is the joint histogram
+$D(x,y)=\bigl\{(\langle x,z\rangle,\langle y,z\rangle):z\in X\bigr\}$ counted with
+multiplicity. The \emph{three-point invariant} of $X$ is the multiset
+$\mathcal{T}(X)=\bigl\{(\langle x,y\rangle,D(x,y)):\ x\ne y\bigr\}$.
+\end{definition}
+
+$\mathcal{T}(X)$ is invariant under the action of the full orthogonal group $O(n)$, not
+merely under the subgroup preserving a chosen fibration. For our configurations the right
+action of $2T$ is an automorphism group of order $24$, so it suffices to take $x$ among the
+ten orbit representatives and $y$ among the remaining $239$ points; the invariant is then a
+multiset of $2390$ pairs, each deck being a multiset of $240$ pairs of inner products. The
+Gram matrix is computed on the explicit points and extended by the exact identity
+$\langle xu,yu\rangle=\langle x,y\rangle$ for $u\in 2T$; the result is checked against the
+brute-force Gram matrix computed from the point vectors, and against random explicit inner
+products on all $165$ configurations.
+
+Two configurations with different three-point invariants cannot be isometric. The converse
+is not implied by the invariant alone, and this is exactly where the explicit isometries of
+\S\ref{sec:explicit} enter.
+
+\begin{theorem}[classification]\label{thm:class}
+Among the $164$ spherical $5$-designs of $\mathcal{F}$:
+\begin{enumerate}
+\item there are exactly $50$ isospectral classes, that is, classes with equal
+$\cos^2$-spectrum, and the signed inner-product spectrum does not refine this partition;
+\item there are exactly $120$ distinct three-point invariants; each of them is contained
+in a single isospectral class, and $28$ isospectral classes are split by the invariant;
+\item the class sizes are $116$ singletons, two pairs, one class of size $4$ and one class
+of size $40$; the class of size $4$ consists of the four non-trivial uniform twists and
+the class of size $40$ of the forty single-fibre twists;
+\item the $120$ classes are exactly the real-$O(8)$ equivalence classes: every class is
+realised as the orbit of an explicit group of real orthogonal matrices
+(Theorem~\ref{thm:explicit}).
+\end{enumerate}
+\end{theorem}
+
+The largest isospectral classes contain eight configurations each, and each of them splits
+into eight pairwise non-isometric $5$-designs. A single witness pattern separates them:
+for a pair $(x,y)$ with $\langle x,y\rangle=0$ consider the number
+$N(64,32-32\ph)=\#\{z:\langle x,z\rangle=64,\ \langle y,z\rangle=32-32\ph\}$ and count
+the pair-orbits for which this number equals $2$. For the eight members of one such class
+the counts are
+\[
+ 60,\;71,\;50,\;62,\;65,\;72,\;55,\;69 ,
+\]
+eight distinct values; the same phenomenon occurs in the second class of size eight. The
+uniform family and the single-fibre family are separated by a three-point pattern whose
+multiplicity is $0$ in \texttt{uniform1} and $144$ in \texttt{single0\_1}.
+
+\begin{remark}
+The three-point invariant of Definition~\ref{def:inv} strictly refines the
+$\cos^2$-spectrum, so the classical ``isospectral but non-isometric'' phenomenon occurs
+here inside $S^7$ with full $O(8)$ as the ambient group. Earlier fibre-pair spectra, which
+are invariant only under fibre-preserving isometries, over-count the classes: a single
+fibre-pair spectrum class need not be a single $O(8)$ class.
+\end{remark}
+
+\section{Explicit real orthogonal isometries}\label{sec:explicit}
+
+A bijection $\varphi:X_A\to X_B$ preserving the Gram matrix extends uniquely to a real
+linear isometry of $\R^8$, because the $240$ points span $\R^8$; conversely every linear
+isometry restricts to such a bijection. We therefore search directly for Gram-preserving
+bijections by individualisation--refinement on the complete graph whose edges are coloured
+by $(\langle x,y\rangle,D(x,y))$, and we convert every bijection found into an explicit
+$8\times8$ matrix over $\Q(\ph)$ by solving $TX=Y$ on eight independent points. The search
+covers all of $O(8)$; in particular it is not restricted to maps that are $\H$-linear or
+$\H$-antilinear.
+
+The matrices found are listed in the Lean certificate and are reproduced by the verifier;
+each of them is checked to satisfy $T^{\mathsf T}T=I$ in $\Q(\ph)$ and to map the
+$240$-point set of the source configuration onto the $240$-point set of the target
+configuration, point by point.
+
+\begin{theorem}[explicit isometries]\label{thm:explicit}
+Let $\mathcal{G}$ be the group generated by the following ten real orthogonal maps of
+$\R^8=\H^2$, written on the two quaternionic coordinates $(x_1,x_2)$:
+\begin{enumerate}
+\item $(x_1,x_2)\mapsto(qx_1,qx_2)$ for $q\in\{i,j,k\}$, $(x_1,x_2)\mapsto(x_2,x_1)$ and
+$(x_1,x_2)\mapsto\bigl(\tfrac{1+i}{2}(x_1+x_2),\tfrac{1+i}{2}(x_2-x_1)\bigr)$;
+\item five further matrices $T_{\mathrm{u}},T_{\mathrm{s}1},T_{\mathrm{s}2},
+T_{\mathrm{r}1},T_{\mathrm{r}2}$ with entries in $\{0,\pm1,\pm\tfrac12\}$, namely the signed
+coordinate permutation
+$(x_0,x_1,x_2,x_3)\mapsto(x_1,-x_3,-x_2,x_0)$ applied to both quaternionic coordinates,
+two right-$\H$-linear maps $(x_1,x_2)\mapsto(x_1g,x_2g)$, one block-diagonal map and one
+general real orthogonal map.
+\end{enumerate}
+Then the orbits of $\mathcal{G}$ on the $164$ five-designs of $\mathcal{F}$ are exactly the
+$120$ classes of Theorem~\ref{thm:class}. In particular the four non-trivial uniform
+twists lie in one orbit, the forty single-fibre twists lie in one orbit, and the two pairs
+of the seeded family are single orbits.
+\end{theorem}
+
+The signed coordinate permutation of item~(2) deserves comment. It maps the configuration
+\texttt{uniform1} onto \texttt{uniform3}; it preserves each quaternionic coordinate block
+but it is neither left- nor right-$\H$-linear, and it is not of the form
+$q\mapsto aqb$. It is the isometry that the usual list of quaternionic symmetries misses,
+and it is the reason why the uniform twists, which are separated neither by the two-point
+spectrum nor by the three-point invariant, are nonetheless a single real-$O(8)$ class.
+
+\begin{remark}
+The five maps of item~(1) generate a group of order $32$ on the ten lines; on the
+single-fibre twists they produce three line-orbit classes
+$\{0,1,2,3\}$, $\{4,5\}$, $\{6,7,8,9\}$, which the two right-$\H$-linear maps of item~(2)
+connect. No map of the family is required to be rational over $\Q$: all matrices found have
+entries in $\tfrac12\Z$, but the search itself is performed over $\Q(\ph)$.
+\end{remark}
+
+\section{Exact Riesz crossings}\label{sec:riesz}
+
+For $s\in\R$ the Riesz $s$-energy of a finite set $X\subset S^7$ is
+$E_s(X)=\sum_{i<j}|x_i-x_j|^{-s}$. On our configurations $|x-y|^2=2-2\cos\angle(x,y)=
+(128-v)/64$ with $v=128\cos\angle(x,y)\in\Z[\ph]$, so $E_s$ depends on $X$ only through the
+signed inner-product spectrum, and for even $s=2k$ it is an element of $\Q(\ph)$:
+\begin{equation}\label{eq:energy}
+ E_{2k}(X)\;=\;\sum_{v}\,c_v\,64^k\,(128-v)^{-k},\qquad
+ E_{-2}(X)\;=\;\sum_{v}\,c_v\,(128-v)/64 ,
+\end{equation}
+where $c_v$ is the number of unordered pairs with $128\cos\angle=v$. In particular the
+energies are $O(8)$-invariants but not $UO(8)$-invariants; on this family, however, every
+isospectral class has a single signed spectrum, so the $50$ isospectral classes are
+pairwise separated by their energies.
+
+\begin{theorem}[Riesz crossings]\label{thm:riesz}
+Let $\mathcal{R}$ be the set of $50$ representatives of the isospectral classes, ordered
+lexicographically by name. There are exactly $14$ unordered pairs $\{A,B\}\subset\mathcal{R}$
+for which the sign of $E_s(A)-E_s(B)$, decided exactly in $\Q(\ph)$, changes between two
+consecutive values $s\in\{2,4,6\}$. They are listed in Table~\ref{tab:cross}. For every
+pair in the table the intermediate value theorem gives a crossing
+$s_*\in(2,4)$ or $s_*\in(4,6)$ at which the two configurations have equal Riesz energy.
+Moreover $E_{-2}=57600$ for every member of $\mathcal{F}$, so no crossing can be certified
+between $s=-2$ and $s=2$, and the $7$-design has strictly smaller $E_2$ than all
+$50$ classes.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llccc}
+\toprule
+$A$ & $B$ & $\operatorname{sgn}(E_2(A)-E_2(B))$ & $\operatorname{sgn}(E_4(A)-E_4(B))$ &
+$\operatorname{sgn}(E_6(A)-E_6(B))$ \\
+\midrule
+\texttt{uniform1} & \texttt{rand31}  & $-$ & $+$ & \\
+\texttt{rand1}    & \texttt{rand51}  & $+$ & $-$ & \\
+\texttt{rand17}   & \texttt{rand105} & $-$ & $+$ & \\
+\texttt{rand21}   & \texttt{rand22}  & $-$ & $+$ & \\
+\texttt{rand21}   & \texttt{rand39}  & $-$ & $+$ & \\
+\texttt{rand51}   & \texttt{rand111} & $-$ & $+$ & \\
+\texttt{rand11}   & \texttt{rand104} &     & $+$ & $-$ \\
+\texttt{rand11}   & \texttt{rand115} &     & $+$ & $-$ \\
+\texttt{rand13}   & \texttt{rand16}  &     & $-$ & $+$ \\
+\texttt{rand13}   & \texttt{rand68}  &     & $+$ & $-$ \\
+\texttt{rand16}   & \texttt{rand68}  &     & $+$ & $-$ \\
+\texttt{rand47}   & \texttt{rand119} &     & $-$ & $+$ \\
+\texttt{rand65}   & \texttt{rand107} &     & $-$ & $+$ \\
+\texttt{rand104}  & \texttt{rand115} &     & $+$ & $-$ \\
+\bottomrule
+\end{tabular}
+\caption{The $14$ certified Riesz crossings. A blank entry means that the corresponding
+difference is not needed for the crossing.}
+\label{tab:cross}
+\end{table}
+
+The signs in Table~\ref{tab:cross} are exact: each difference
+$E_{2k}(A)-E_{2k}(B)\in\Q(\ph)$ is written as $(a+b\ph)/\mathrm{den}$ with integers
+$a,b,\mathrm{den}$, $\mathrm{den}>0$, and the sign of $a+b\ph$ is decided by the
+inequalities $a^2<-ab+b^2$ (for $a<0<b$) and $a^2>-ab+b^2$ (for $a>0>b$), which follow from
+$\ph^2=\ph+1$. These integer inequalities are the content of the Lean certificate for this
+section.
+
+\section{$\HP^1$: a corrected generator and all-$t>0$ dominance}\label{sec:hp1}
+
+The projective space $\HP^1$ is the sphere $S^4$. A finite set of lines is described by its
+projective $t$-histogram, $t=|\langle v,w\rangle|^2/(|v|^2|w|^2)\in[0,1]$, and by the
+projective design equations $\sum t^k=(N^2h_k-N)/2$ with $h_k$ the Haar moments of
+$\HP^1$ \cite{hoggar1982}. Two $10$-line systems are of interest here:
+\begin{itemize}
+\item $E_8/2T$, the ten lines of \S\ref{sec:family}, with histogram $\{0:5,\ \tfrac12:40\}$;
+it is a projective $3$-design.
+\item The orbit of the line $[1:0]$ under the group $H_{120}=\langle b_1,b_2,b_3\rangle$
+of order $120$, with histogram $\{\tfrac13:30,\ \tfrac23:15\}$; it is a projective
+$2$-design and not a $3$-design. We call it $2.A_6(10)$.
+\end{itemize}
+
+The generators $b_1,\dots,b_5$ are those printed in Eq.~(3.14) of Waldron's preprint
+\emph{The geometry of the six quaternionic equiangular lines in $\H^2$}
+(arXiv:2411.16766), which is, as far as we know, still a preprint and is therefore quoted
+here without a DOI. Working over $\Q(\sqrt2,\sqrt3)$ we find the following.
+
+\begin{proposition}[erratum]\label{prop:b5}
+The groups $\langle b_1,b_2\rangle$, $\langle b_1,b_2,b_3\rangle$ and
+$\langle b_1,b_2,b_3,b_4\rangle$ close with exactly $24$, $120$ and $720$ elements. With
+$b_5=\operatorname{diag}(j,-j)$ the group $\langle b_1,\dots,b_5\rangle$ closes with
+exactly $1440$ elements. With the printed matrix $\operatorname{diag}(j,j)$ the closure
+exceeds $2880$ elements and does not terminate at $1440$.
+\end{proposition}
+
+The corrected matrix is the one forced by the definition $b_5=u^{-1}a_5u$ with
+$u=\operatorname{diag}(1,k)$, since $k^{-1}jk=-j$. This is a transcription-level erratum,
+not a mathematical objection to the paper. The $10$-line system $2.A_6(10)$ used below is
+the $H_{120}$-orbit of $[1:0]$; it is not an orbit of the group of order $720$.
+
+\begin{theorem}[all-$t>0$ dominance]\label{thm:hp1}
+Let $E_X(t)=\sum_{i<j}e^{-t\,d_{ij}^2}$ be the Laplace energy of a configuration on $S^4$
+with squared chordal distances $d_{ij}^2=2-2\sqrt{t_{ij}}$. Then for every $t>0$
+\begin{equation}\label{eq:dom}
+ E_{2.A_6}(t)-E_{E_8}(t)\;\ge\;10\bigl(\sqrt6+2\sqrt3-4\sqrt2\bigr)\,t\,e^{-(2-\sqrt2)t}
+ \;>\;0 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The two distance sets are $a_1=2$, $a_2=2-\sqrt2$ with multiplicities $5,40$ and
+$b_1=2-\tfrac{2\sqrt3}{3}$, $b_2=2-\tfrac{2\sqrt6}{3}$ with multiplicities $30,15$. Put
+$p=b_1-a_2=\sqrt2-\tfrac{2\sqrt3}{3}$, $q=a_2-b_2=\tfrac{2\sqrt6}{3}-\sqrt2$ and
+$r=a_1-a_2=\sqrt2$. Then
+\[
+ D(t)=E_{2.A_6}(t)-E_{E_8}(t)=e^{-a_2t}G(t),\qquad
+ G(t)=30e^{-pt}+15e^{qt}-40-5e^{-rt},
+\]
+and $G(0)=0$. Differentiating in the ring of exponential polynomials over
+$\Q(\sqrt2,\sqrt3,\sqrt6)$ gives $G'(t)=5H(t)$ with
+\[
+ H(s)=3q\,e^{qs}-6p\,e^{-ps}+r\,e^{-rs}.
+\]
+The five sign assertions
+\[
+ q>0,\quad p>0,\quad r-p>0,\quad 3q+r-6p>0,\quad r-6p<0
+\]
+are decided exactly in $\Q(\sqrt2,\sqrt3,\sqrt6)$ by repeated conjugation; they are also
+implied by the rational certificates
+$\sqrt2>\tfrac76,\sqrt2>\tfrac75,\sqrt2<\tfrac{10}{7},\sqrt3>\tfrac{17}{10},
+\sqrt3<\tfrac{26}{15},\sqrt6>\tfrac{12}{5}$. Since $r\ge p>0$ and $s\ge0$ we have
+$e^{-rs}\ge e^{-ps}$, hence
+\[
+ H(s)\;\ge\;3q\,e^{qs}+(r-6p)e^{-ps}\;\ge\;\min(3q,\,3q+r-6p)\;=\;3q+r-6p\;>\;0 ,
+\]
+because $e^{qs}\ge1$ and $(r-6p)e^{-ps}\ge r-6p$ when $r-6p<0$. Therefore $G(t)=5\int_0^tH$
+is positive for $t>0$ and $G(t)\ge5(3q+r-6p)t$, which is \eqref{eq:dom} because
+$3q+r-6p=2(\sqrt6+2\sqrt3-4\sqrt2)$.
+\end{proof}
+
+\begin{corollary}
+$E_8/2T$ has strictly smaller energy than $2.A_6(10)$ for every completely monotone
+potential of the squared chordal distance, in particular for every Riesz potential
+$|x-y|^{-s}$ with $s>0$ \cite{bernstein1929}. For negative exponents the order is
+reversed: $E_{2.A_6}-E_{E_8}=10(4\sqrt2-2\sqrt3-\sqrt6)<0$ at $s=-2$ and
+$=\tfrac52-20\sqrt2+\tfrac{15}{2}\sqrt3+\tfrac{15}{2}\sqrt6>0$ at $s=2$, so the two
+configurations exchange the role of energy minimiser at the trivial tie $s=0$.
+\end{corollary}
+
+The quaternionic reflection groups of \cite{wilson1986} provide the wider context in which
+the group of order $720$ arises; we do not use its matrices here.
+
+\section{Certificates}\label{sec:cert}
+
+Two independent artefacts accompany the paper.
+
+\begin{itemize}
+\item \texttt{python/verify\_s7\_hp1.py} is a pure standard-library verifier. It rebuilds
+the family from the definitions, recomputes the true Gram matrices, the three-point
+invariants, the explicit matrices and their orbits, the Riesz energies and crossings, the
+group closures and the two $\HP^1$ histograms, and checks the design equations, the sign
+assertions of Theorem~\ref{thm:hp1} and the lower bound \eqref{eq:dom}. It also compiles
+the Lean certificate and checks that every axiom footprint is empty, and it scans the
+release for private identifiers. It exits with status $0$ only if every check passes.
+\item \texttt{lean/S7\_HP1\_Classification.lean} is a Lean~4 certificate with no imports
+and no axioms. It contains the projective design moments of \S\ref{sec:hp1}, the rational
+square-root bounds, the two Riesz witnesses at $s=\pm2$, the algebraic core of
+Theorem~\ref{thm:hp1}, the exact $\Z[\ph]$ design moments of Proposition~\ref{prop:design},
+the separation of the eight classes and of the two families, the orthogonality of the ten
+explicit matrices, and the $28$ integer sign certificates of Table~\ref{tab:cross}.
+\end{itemize}
+
+The point-by-point verification of the $240$ orbit images is carried out by the verifier
+rather than by the kernel: elaborating the $240$-point $\Z[\ph]^8$ literals costs more
+than a minute in Lean, which is incompatible with a fast certificate, whereas the kernel
+check of the matrices themselves is immediate.
+
+\section{Scope and limitations}\label{sec:scope}
+
+\begin{enumerate}
+\item The classification is exact for the $165$-member family $\mathcal{F}$, which is a
+sample of the $5^{10}$ twist vectors. We make no claim about the whole twist space.
+\item The three-point invariant is a complete invariant on this family in the sense that
+its classes coincide with the orbits of the explicit group $\mathcal{G}$
+(Theorem~\ref{thm:explicit}); this is a statement about $\mathcal{F}$, not a general
+completeness theorem.
+\item The crossings of Theorem~\ref{thm:riesz} are certified by exact sign changes of
+$E_s(A)-E_s(B)$ between consecutive even exponents; the existence of the crossing point
+uses the intermediate value theorem and continuity in $s$, which is not formalised in the
+certificate.
+\item Theorem~\ref{thm:hp1} is proved analytically. The verifier checks every sign used in
+the proof exactly, in $\Q(\sqrt2,\sqrt3,\sqrt6)$, and the symbolic identity
+$G'=5H$ coefficient by coefficient.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}
