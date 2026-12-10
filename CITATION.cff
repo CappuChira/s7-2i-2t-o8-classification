@@ -1,27 +1,30 @@
 cff-version: 1.2.0
-message: "If you use this software or the results of the accompanying paper, please cite it as below."
-title: "Exact O(8) classification of the S^7 2I/2T twist family, exact Riesz crossings, and all-t>0 energy dominance on HP^1"
-abstract: >-
-  Exact Z[phi] and Q(phi) study of the 165-member family of 240-point configurations on S^7
-  obtained by twisting the ten E_8/2T lines of H^2 by left cosets of 2T in the icosian group
-  2I: 50 isospectral classes, exactly 120 real-O(8) classes realised by explicit orthogonal
-  matrices, 14 certified Riesz s-energy crossings, a corrected generator of the group 2.A_6,
-  and an all-t>0 dominance theorem for E_8/2T on HP^1.
+message: If you use this software or the results of the accompanying paper, please cite it as below.
+title: Exact O(8) classification of the S^7 2I/2T twist family, exact Riesz crossings, and all-t>0 energy
+  dominance on HP^1
+abstract: 'Exact Z[phi] and Q(phi) study of the 165-member family of 240-point configurations on S^7 obtained
+  by twisting the ten E_8/2T lines of H^2 by left cosets of 2T in the icosian group 2I: 50 isospectral
+  classes, exactly 120 real-O(8) classes realised by explicit orthogonal matrices, 14 certified Riesz
+  s-energy crossings, a corrected generator of the group 2.A_6, and an all-t>0 dominance theorem for E_8/2T
+  on HP^1.'
 authors:
-  - name: "CappuChira"
+- name: nap
 type: software
 license: MIT
-repository-code: "https://github.com/CappuChira/s7-2i-2t-o8-classification"
+repository-code: https://github.com/CappuChira/s7-2i-2t-o8-classification
 keywords:
-  - spherical designs
-  - E8 lattice
-  - icosian ring
-  - Riesz energy
-  - quaternionic projective space
-  - Lean 4
+- spherical designs
+- E8 lattice
+- icosian ring
+- Riesz energy
+- quaternionic projective space
+- Lean 4
 preferred-citation:
   type: article
-  title: "Exact O(8) classification of the S^7 2I/2T twist family, exact Riesz crossings, and all-t>0 energy dominance on HP^1"
+  title: Exact O(8) classification of the S^7 2I/2T twist family, exact Riesz crossings, and all-t>0 energy
+    dominance on HP^1
   authors:
-    - name: "CappuChira"
+  - name: nap
   year: 2026
+version: 1.0.0
+date-released: '2026-12-10'
