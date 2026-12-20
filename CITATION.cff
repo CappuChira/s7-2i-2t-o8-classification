@@ -9,6 +9,7 @@ abstract: 'Exact Z[phi] and Q(phi) study of the 165-member family of 240-point c
   on HP^1.'
 authors:
 - name: nap
+  orcid: "https://orcid.org/0009-0004-8109-1764"
 type: software
 license: MIT
 repository-code: https://github.com/CappuChira/s7-2i-2t-o8-classification
@@ -25,6 +26,7 @@ preferred-citation:
     dominance on HP^1
   authors:
   - name: nap
+    orcid: "https://orcid.org/0009-0004-8109-1764"
   year: 2026
 version: 1.0.0
 date-released: '2026-12-10'
